@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Unbounded:wght@600;800&display=swap">
 <style>
-@font-face{font-family:Wingx;src:url(fonts/wingx.otf) format("opentype");font-display:swap}
+@font-face{font-family:Wingx;src:url(wingx.otf) format("opentype");font-display:swap}
 /* Layout: dark wine storefront, sticky glass header, category rail + product grid, bottom-sheet checkout */
 :root{
   --ink:#0E0507; --bg:#140709; --surface:#1D0B0F; --surface2:#27111A; --line:rgba(240,230,212,.10);
@@ -234,7 +234,7 @@ textarea.fld{height:auto;padding:12px 14px;min-height:70px;resize:vertical}
 .steps{padding:0}
 .drop{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:13px;border:1.5px dashed rgba(240,230,212,.18);cursor:pointer;color:var(--muted);font-size:13.5px}
 .drop svg{width:20px;height:20px}
-.drop input{display:none}
+.drop{position:relative;overflow:hidden}.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:200px}
 
 /* lists */
 .list{display:grid;gap:10px}

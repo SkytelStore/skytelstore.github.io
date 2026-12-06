@@ -313,6 +313,12 @@ async function vAdmin(){
    <div class="panel">${body}</div></section>`;
 }
 const pkRow=x=>`<div class="pkrow"><input class="fld" data-k="l" value="${esc(x.l)}" placeholder="اسم الباقة، مثلاً 60 UC"><input class="fld num" data-k="p" type="number" step="0.01" value="${esc(x.p)}" placeholder="السعر $" style="text-align:right"><button type="button" class="x" data-delpk aria-label="حذف الباقة">${ico('trash')}</button></div>`;
+
+// يصغّر الصورة لعرض أقصى 800px ويحوّلها JPEG (بيحل مشكلة صور الموبايل الكبيرة)
+function shrink(file,max=800){return new Promise(res=>{const img=new Image(),u=URL.createObjectURL(file);
+  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>res(b),'image/jpeg',.85)};
+  img.onerror=()=>{URL.revokeObjectURL(u);res(null)};img.src=u})}
 async function saveProduct(e){
   e.preventDefault();const er=$('#eerr');er.innerHTML='';const b=$('#psave');
   const id=$('#e_id').value.trim().toLowerCase();
@@ -322,14 +328,16 @@ async function saveProduct(e){
   if(!packages.length)return er.innerHTML='<div class="err">حط باقة وحدة على الأقل مع سعرها.</div>';
   setBtn(b,true,'جاري الحفظ…');
   let img=$('#e_img').value.trim()||null;const f=$('#e_file').files[0];
-  if(f){const path=`${id}-${Date.now()}.${(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'')}`;
-    const up=await sb.storage.from('products').upload(path,f,{contentType:f.type,upsert:true});
-    if(up.error){setBtn(b,false);return er.innerHTML=`<div class="err">${esc(errMsg(up.error))}</div>`}
+  if(f){const blob=await shrink(f);
+    if(!blob){setBtn(b,false);const m='ما قدرنا نقرأ الصورة، جرّب صورة تانية (JPG أو PNG).';toast(m,false);return er.innerHTML=`<div class="err">${m}</div>`}
+    const path=`${id}-${Date.now()}.jpg`;
+    const up=await sb.storage.from('products').upload(path,blob,{contentType:'image/jpeg',upsert:true});
+    if(up.error){setBtn(b,false);const m='فشل رفع الصورة: '+errMsg(up.error);toast(m,false);return er.innerHTML=`<div class="err">${esc(m)}</div>`}
     img=sb.storage.from('products').getPublicUrl(path).data.publicUrl;}
   const row={id,cat:$('#e_cat').value,name:$('#e_name').value.trim(),ini:$('#e_ini').value.trim(),sub:$('#e_sub').value.trim(),field:$('#e_field').value.trim(),img,packages,sort:+$('#e_sort').value||100,active:$('#e_active').checked,hot:$('#e_hot').checked};
   const {error}=editId==='new'?await sb.from('products').insert(row):await sb.from('products').update(row).eq('id',id);
   setBtn(b,false);
-  if(error)return er.innerHTML=`<div class="err">${esc(/duplicate/.test(error.message)?'في خدمة بنفس المعرف، غيّره.':errMsg(error))}</div>`;
+  if(error){const m=/duplicate/.test(error.message)?'في خدمة بنفس المعرف، غيّره.':errMsg(error);toast(m,false);return er.innerHTML=`<div class="err">${esc(m)}</div>`}
   toast('انحفظت الخدمة');editId=null;await loadProducts();route();
 }
 
